@@ -1,0 +1,2 @@
+-keep class com.realme.themeengine.bridge.RustEngine { *; }
+-keep class rikka.shizuku.** { *; }

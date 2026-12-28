@@ -1,0 +1,21 @@
+# Rust build artifacts
+rust/target/
+
+# Android / Gradle build artifacts
+.gradle/
+build/
+app/build/
+local.properties
+*.keystore
+*.jks
+
+# Built APK at root (published via GitHub Releases)
+/RealmeThemeEngine.apk
+
+# Built native lib can be rebuilt with cargo-ndk
+app/src/main/jniLibs/
+
+# IDE
+.idea/
+*.iml
+.DS_Store
