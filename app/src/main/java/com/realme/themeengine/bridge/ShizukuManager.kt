@@ -49,18 +49,25 @@ object ShizukuManager {
     fun registerListeners(onChanged: () -> Unit) {
         statusCallback = onChanged
         if (!listenerRegistered) {
-            Shizuku.addBinderReceivedListener(binderReceivedListener)
-            Shizuku.addBinderDeadListener(binderDeadListener)
-            Shizuku.addRequestPermissionResultListener(permissionResultListener)
-            listenerRegistered = true
+            try {
+                Shizuku.addBinderReceivedListener(binderReceivedListener)
+                Shizuku.addBinderDeadListener(binderDeadListener)
+                Shizuku.addRequestPermissionResultListener(permissionResultListener)
+                listenerRegistered = true
+            } catch (e: Throwable) {
+                lastError = e.message
+            }
         }
     }
 
     fun unregisterListeners() {
         if (listenerRegistered) {
-            Shizuku.removeBinderReceivedListener(binderReceivedListener)
-            Shizuku.removeBinderDeadListener(binderDeadListener)
-            Shizuku.removeRequestPermissionResultListener(permissionResultListener)
+            try {
+                Shizuku.removeBinderReceivedListener(binderReceivedListener)
+                Shizuku.removeBinderDeadListener(binderDeadListener)
+                Shizuku.removeRequestPermissionResultListener(permissionResultListener)
+            } catch (_: Throwable) {
+            }
             listenerRegistered = false
         }
         statusCallback = null

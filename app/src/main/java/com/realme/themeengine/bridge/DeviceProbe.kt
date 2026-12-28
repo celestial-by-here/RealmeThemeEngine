@@ -26,24 +26,30 @@ object DeviceProbe {
         am.getMemoryInfo(memInfo)
 
         val dm = context.resources.displayMetrics
-        val (widthPx, heightPx) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val bounds = wm.currentWindowMetrics.bounds
-            bounds.width() to bounds.height()
-        } else {
+        val (widthPx, heightPx) = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val bounds = wm.maximumWindowMetrics.bounds
+                bounds.width() to bounds.height()
+            } else {
+                dm.widthPixels to dm.heightPixels
+            }
+        } catch (_: Throwable) {
             dm.widthPixels to dm.heightPixels
         }
 
-        val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            context.display
-        } else {
-            @Suppress("DEPRECATION")
-            wm.defaultDisplay
+        val display = try {
+            val displayManager = context.getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager
+            displayManager?.getDisplay(android.view.Display.DEFAULT_DISPLAY)
+        } catch (_: Throwable) {
+            null
         }
-        val refreshRate = display?.refreshRate ?: 60f
-        val hdrCapable = display?.isHdr ?: false
-        val wideColor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            display?.isWideColorGamut ?: false
-        } else false
+        val refreshRate = try { display?.refreshRate ?: 60f } catch (_: Throwable) { 60f }
+        val hdrCapable = try { display?.isHdr ?: false } catch (_: Throwable) { false }
+        val wideColor = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                display?.isWideColorGamut ?: false
+            } else false
+        } catch (_: Throwable) { false }
 
         val stat = StatFs(Environment.getDataDirectory().path)
         val totalStorageMb = (stat.totalBytes / (1024L * 1024L))

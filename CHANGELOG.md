@@ -1,5 +1,10 @@
 # Changelog — Realme Theme Engine
 
+## v1.0.1 — 2026-12-28
+### Fixed
+- **Startup crash on Android 11–16**: `DeviceProbe.probe()` previously called `context.display` and `wm.currentWindowMetrics` using the `Application` context inside `RteApplication.onCreate()`, which throws `UnsupportedOperationException: Tried to obtain display from a Context not associated with one`. Switched to `DisplayManager.getDisplay(Display.DEFAULT_DISPLAY)` and `maximumWindowMetrics` with safe fallbacks.
+- Hardened `RteApplication.onCreate()` and `ShizukuManager.registerListeners()` with defensive exception handling.
+
 ## v1.0.0 — 2026-12-28
 ### Added
 - **Rust Core Workspace (`rust/`)**:
